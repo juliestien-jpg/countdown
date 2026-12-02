@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Compte à rebours</title>
+  <meta name="description" content="Créez en quelques secondes un compte à rebours spectaculaire et partagez-le d’un simple lien.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#050b1a">
+  <meta property="og:title" content="Compte à rebours">
+  <meta property="og:description" content="Un compte à rebours à partager, d’un simple lien.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2319e3b1'/%3E%3Cstop offset='1' stop-color='%236b5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23050b1a'/%3E%3Ccircle cx='32' cy='33' r='19' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Ccircle cx='32' cy='14' r='5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-theme="aurore" data-view="create">
+
+  <!-- Décor -->
+  <div class="bg" id="bg" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="spot"></div>
+    <div class="vignette"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <main>
+    <!-- ───────── Création ───────── -->
+    <section id="create" class="view" aria-labelledby="create-title">
+      <div class="halo" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <form id="form" class="create" novalidate autocomplete="off">
+        <p class="kicker reveal" style="--i:0">Compte à rebours</p>
+        <h1 id="create-title" class="hero reveal" style="--i:1" tabindex="-1">
+          Combien de temps avant <em>l’instant qui compte</em>&nbsp;?
+        </h1>
+
+        <div class="panel reveal" style="--i:2">
+          <div class="field">
+            <label for="subject">Le sujet</label>
+            <input id="subject" name="s" type="text" maxlength="80" required
+                   placeholder="Mon anniversaire" aria-describedby="err">
+          </div>
+
+          <div class="field">
+            <label for="when">Date et heure de fin</label>
+            <input id="when" name="t" type="datetime-local" required max="2099-12-31T23:59"
+                   aria-describedby="err">
+            <div class="quick" role="group" aria-label="Raccourcis">
+              <button type="button" class="pill" data-quick="noel">Noël</button>
+              <button type="button" class="pill" data-quick="nouvelan">Nouvel An</button>
+              <button type="button" class="pill" data-quick="24h">Dans 24 h</button>
+            </div>
+          </div>
+
+          <fieldset class="themes">
+            <legend>L’ambiance</legend>
+            <div class="swatches">
+            <label class="sw"><input type="radio" name="k" value="aurore" checked>
+              <span class="orb" style="--s1:#19e3b1;--s2:#6b5cff;--s3:#1ea7ff"></span><span>Aurore</span></label>
+            <label class="sw"><input type="radio" name="k" value="braise">
+              <span class="orb" style="--s1:#ff6a1f;--s2:#ff2e63;--s3:#ffb347"></span><span>Braise</span></label>
+            <label class="sw"><input type="radio" name="k" value="abysse">
+              <span class="orb" style="--s1:#00b4d8;--s2:#0b4fc4;--s3:#90e0ef"></span><span>Abysse</span></label>
+            <label class="sw"><input type="radio" name="k" value="neon">
+              <span class="orb" style="--s1:#ff2bd6;--s2:#7a2cff;--s3:#00f0ff"></span><span>Néon</span></label>
+            <label class="sw"><input type="radio" name="k" value="ivoire">
+              <span class="orb" style="--s1:#ff9d7e;--s2:#b9a2ff;--s3:#ffd070"></span><span>Ivoire</span></label>
+            </div>
+          </fieldset>
+
+          <p id="err" class="err" role="alert"></p>
+
+          <button class="btn btn-primary btn-xl" type="submit">
+            Lancer le compte à rebours
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <p class="fine reveal" style="--i:3">Aucun compte, rien n’est enregistré : tout voyage dans le lien.</p>
+      </form>
+    </section>
+
+    <!-- ───────── Compte à rebours ───────── -->
+    <section id="show" class="view" hidden aria-labelledby="show-title">
+      <p id="kicker" class="kicker reveal" style="--i:0">Compte à rebours</p>
+      <h1 id="show-title" class="title reveal" style="--i:1" tabindex="-1"></h1>
+
+      <div class="stage reveal" style="--i:2" id="stage">
+        <div class="ring r1"><span class="dot"></span></div>
+        <div class="ring r2"><span class="dot"></span></div>
+        <div class="ring r3"><span class="dot"></span></div>
+
+        <div class="units" id="timer" role="timer">
+          <div class="unit" data-u="d"><div class="num"></div><div class="label">jours</div></div>
+          <div class="unit" data-u="h"><div class="num"></div><div class="label">heures</div></div>
+          <div class="unit" data-u="m"><div class="num"></div><div class="label">minutes</div></div>
+          <div class="unit" data-u="s"><div class="num"></div><div class="label">secondes</div></div>
+        </div>
+      </div>
+
+      <p class="when reveal" style="--i:3"><span id="when-prefix">Le </span><time id="when-time"></time></p>
+
+      <div class="progress reveal" style="--i:3" id="progress" hidden>
+        <div class="bar"><span class="fill" id="progress-fill"></span></div>
+        <p id="progress-text"></p>
+      </div>
+
+      <div class="actions reveal" style="--i:4">
+        <div class="sharebar">
+          <input id="link" type="text" readonly aria-label="Lien de partage" spellcheck="false">
+          <span class="copy">
+            <button type="button" class="btn btn-primary copy-button" command="--copy" commandfor="link">
+              <svg class="ico ico-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+              <svg class="ico ico-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+              Copier le lien
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+          <button type="button" id="native-share" class="btn btn-ghost" hidden>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+            Partager
+          </button>
+        </div>
+        <p class="links">
+          <a id="edit" href="?" data-nav>Modifier</a>
+          <span aria-hidden="true">·</span>
+          <a id="new" href="./" data-nav>Créer le mien</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">Cette application a besoin de JavaScript pour fonctionner.</p></noscript>
+</body>
+</html>
